@@ -1,0 +1,144 @@
+{
+  "workflowName": "loan-application",
+  "description": "Loan application approval workflow",
+  "version": "1.0.0",
+  "schema": {
+    "type": "object",
+    "required": ["applicantId", "amount", "creditScore", "income"],
+    "properties": {
+      "applicantId": {
+        "type": "string",
+        "pattern": "^[A-Z0-9]{8}$"
+      },
+      "amount": {
+        "type": "number",
+        "minimum": 1000,
+        "maximum": 1000000
+      },
+      "creditScore": {
+        "type": "integer",
+        "minimum": 300,
+        "maximum": 850
+      },
+      "income": {
+        "type": "number",
+        "minimum": 0
+      },
+      "employmentYears": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "rules": [
+    {
+      "ruleId": "credit-score-check",
+      "type": "mandatory",
+      "description": "Minimum credit score requirement",
+      "condition": {
+        "field": "creditScore",
+        "operator": ">=",
+        "value": 650
+      },
+      "onFailure": "reject",
+      "failureMessage": "Credit score below minimum threshold"
+    },
+    {
+      "ruleId": "debt-to-income-ratio",
+      "type": "threshold",
+      "description": "Debt to income ratio check",
+      "condition": {
+        "expression": "(amount * 0.05) / income",
+        "operator": "<=",
+        "value": 0.43
+      },
+      "onFailure": "manual-review",
+      "failureMessage": "Debt-to-income ratio exceeds threshold"
+    },
+    {
+      "ruleId": "high-risk-amount",
+      "type": "conditional",
+      "description": "Large loan amounts require manual review",
+      "condition": {
+        "field": "amount",
+        "operator": ">",
+        "value": 500000
+      },
+      "onMatch": "manual-review",
+      "message": "High-value loan requires manual approval"
+    },
+    {
+      "ruleId": "employment-stability",
+      "type": "conditional",
+      "description": "Employment stability check",
+      "condition": {
+        "and": [
+          {
+            "field": "employmentYears",
+            "operator": "<",
+            "value": 2
+          },
+          {
+            "field": "amount",
+            "operator": ">",
+            "value": 100000
+          }
+        ]
+      },
+      "onMatch": "manual-review",
+      "message": "Limited employment history for loan amount"
+    }
+  ],
+  "stages": {
+    "initial": {
+      "name": "validation",
+      "actions": ["validate-schema", "check-idempotency"],
+      "nextStage": "evaluation"
+    },
+    "evaluation": {
+      "name": "rules-evaluation",
+      "actions": ["evaluate-rules", "call-credit-bureau"],
+      "transitions": {
+        "all-pass": "success",
+        "mandatory-fail": "reject",
+        "conditional-match": "manual-review"
+      }
+    },
+    "success": {
+      "name": "approved",
+      "terminal": true,
+      "actions": ["notify-applicant", "create-account"]
+    },
+    "reject": {
+      "name": "rejected",
+      "terminal": true,
+      "actions": ["notify-applicant"]
+    },
+    "manual-review": {
+      "name": "pending-review",
+      "terminal": false,
+      "actions": ["assign-reviewer", "notify-reviewer"],
+      "allowedTransitions": ["success", "reject"]
+    },
+    "retry": {
+      "name": "retry",
+      "terminal": false,
+      "maxRetries": 3,
+      "retryDelay": 300,
+      "nextStage": "evaluation"
+    }
+  },
+  "externalDependencies": {
+    "credit-bureau": {
+      "name": "Credit Bureau API",
+      "endpoint": "https://api.creditbureau.example.com/check",
+      "timeout": 5000,
+      "retryPolicy": {
+        "maxAttempts": 3,
+        "backoffMultiplier": 2,
+        "initialDelay": 1000
+      },
+      "onFailure": "retry"
+    }
+  }
+}

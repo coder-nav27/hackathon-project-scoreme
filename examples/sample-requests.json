@@ -1,0 +1,57 @@
+{
+  "loan_application_approved": {
+    "workflowName": "loan-application",
+    "data": {
+      "applicantId": "ABCD1234",
+      "amount": 50000,
+      "creditScore": 750,
+      "income": 100000,
+      "employmentYears": 5
+    }
+  },
+  "loan_application_rejected": {
+    "workflowName": "loan-application",
+    "data": {
+      "applicantId": "WXYZ5678",
+      "amount": 50000,
+      "creditScore": 600,
+      "income": 40000,
+      "employmentYears": 1
+    }
+  },
+  "loan_application_manual_review": {
+    "workflowName": "loan-application",
+    "data": {
+      "applicantId": "EFGH9012",
+      "amount": 600000,
+      "creditScore": 750,
+      "income": 200000,
+      "employmentYears": 3
+    }
+  },
+  "claim_processing_approved": {
+    "workflowName": "claim-processing",
+    "data": {
+      "claimId": "CLM-1234567890",
+      "policyNumber": "POL-12345678",
+      "claimAmount": 3000,
+      "claimType": "auto",
+      "incidentDate": "2026-03-01",
+      "description": "Minor fender bender"
+    }
+  },
+  "employee_onboarding": {
+    "workflowName": "employee-onboarding",
+    "data": {
+      "employeeId": "EMP123456",
+      "firstName": "John",
+      "lastName": "Doe",
+      "email": "john.doe@example.com",
+      "department": "engineering",
+      "startDate": "2026-04-01",
+      "position": "Software Engineer",
+      "managerId": "EMP654321",
+      "backgroundCheckCompleted": true
+    }
+  }
+}

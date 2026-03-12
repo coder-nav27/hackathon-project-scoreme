@@ -1,0 +1,10 @@
+{
+  "loan_approval": [
+    {
+      "field": "credit_score",
+      "type": "threshold",
+      "reject_below": 600,
+      "manual_below": 700
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "workflowName": "employee-onboarding",
+  "description": "Employee onboarding workflow",
+  "version": "1.0.0",
+  "schema": {
+    "type": "object",
+    "required": ["employeeId", "firstName", "lastName", "email", "department", "startDate"],
+    "properties": {
+      "employeeId": {
+        "type": "string",
+        "pattern": "^EMP[0-9]{6}$"
+      },
+      "firstName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 50
+      },
+      "lastName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 50
+      },
+      "email": {
+        "type": "string",
+        "format": "email"
+      },
+      "department": {
+        "type": "string",
+        "enum": ["engineering", "sales", "marketing", "hr", "finance", "operations"]
+      },
+      "startDate": {
+        "type": "string",
+        "format": "date"
+      },
+      "position": {
+        "type": "string"
+      },
+      "managerId": {
+        "type": "string",
+        "pattern": "^EMP[0-9]{6}$"
+      },
+      "backgroundCheckCompleted": {
+        "type": "boolean"
+      }
+    }
+  },
+  "rules": [
+    {
+      "ruleId": "background-check-required",
+      "type": "mandatory",
+      "description": "Background check must be completed",
+      "condition": {
+        "field": "backgroundCheckCompleted",
+        "operator": "==",
+        "value": true
+      },
+      "onFailure": "retry",
+      "failureMessage": "Background check not completed"
+    },
+    {
+      "ruleId": "valid-manager",
+      "type": "mandatory",
+      "description": "Manager must exist in system",
+      "condition": {
+        "externalCheck": "employee-directory",
+        "field": "exists",
+        "operator": "==",
+        "value": true
+      },
+      "onFailure": "manual-review",
+      "failureMessage": "Invalid manager ID"
+    },
+    {
+      "ruleId": "start-date-validation",
+      "type": "conditional",
+      "description": "Start date must be in future",
+      "condition": {
+        "field": "startDate",
+        "operator": ">=",
+        "value": "TODAY"
+      },
+      "onFailure": "reject",
+      "failureMessage": "Start date must be today or in the future"
+    }
+  ],
+  "stages": {
+    "initial": {
+      "name": "submission",
+      "actions": ["validate-schema", "check-idempotency"],
+      "nextStage": "verification"
+    },
+    "verification": {
+      "name": "verification",
+      "actions": ["verify-manager", "check-background"],
+      "transitions": {
+        "verified": "provisioning",
+        "pending": "retry",
+        "invalid": "reject"
+      }
+    },
+    "provisioning": {
+      "name": "account-provisioning",
+      "actions": ["create-email", "setup-systems", "assign-equipment"],
+      "transitions": {
+        "complete": "success",
+        "partial": "manual-review",
+        "failed": "retry"
+      }
+    },
+    "success": {
+      "name": "onboarded",
+      "terminal": true,
+      "actions": ["notify-employee", "notify-manager", "schedule-orientation"]
+    },
+    "reject": {
+      "name": "rejected",
+      "terminal": true,
+      "actions": ["notify-hr"]
+    },
+    "manual-review": {
+      "name": "hr-review",
+      "terminal": false,
+      "actions": ["assign-hr-rep", "notify-hr"],
+      "allowedTransitions": ["provisioning", "reject"]
+    },
+    "retry": {
+      "name": "retry",
+      "terminal": false,
+      "maxRetries": 5,
+      "retryDelay": 3600,
+      "nextStage": "verification"
+    }
+  },
+  "externalDependencies": {
+    "employee-directory": {
+      "name": "Employee Directory Service",
+      "endpoint": "https://api.hr.example.com/employees",
+      "timeout": 2000,
+      "retryPolicy": {
+        "maxAttempts": 3,
+        "backoffMultiplier": 2,
+        "initialDelay": 500
+      },
+      "onFailure": "retry"
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "simulationMode": true,
+  "description": "Simulated external dependency responses for testing",
+  "dependencies": {
+    "credit-bureau": {
+      "enabled": true,
+      "scenarios": [
+        {
+          "name": "good-credit",
+          "condition": {
+            "field": "creditScore",
+            "operator": ">=",
+            "value": 700
+          },
+          "response": {
+            "status": "success",
+            "data": {
+              "verified": true,
+              "creditScore": 750,
+              "riskLevel": "low"
+            },
+            "delay": 100
+          }
+        },
+        {
+          "name": "poor-credit",
+          "condition": {
+            "field": "creditScore",
+            "operator": "<",
+            "value": 650
+          },
+          "response": {
+            "status": "success",
+            "data": {
+              "verified": true,
+              "creditScore": 620,
+              "riskLevel": "high"
+            },
+            "delay": 100
+          }
+        },
+        {
+          "name": "service-timeout",
+          "probability": 0.05,
+          "response": {
+            "status": "timeout",
+            "error": "Request timeout after 5000ms"
+          }
+        }
+      ]
+    },
+    "policy-verification": {
+      "enabled": true,
+      "scenarios": [
+        {
+          "name": "active-policy",
+          "default": true,
+          "response": {
+            "status": "success",
+            "data": {
+              "policyNumber": "POL-12345678",
+              "status": "active",
+              "coverageAmount": 100000,
+              "expiryDate": "2027-12-31"
+            },
+            "delay": 50
+          }
+        },
+        {
+          "name": "inactive-policy",
+          "probability": 0.1,
+          "response": {
+            "status": "success",
+            "data": {
+              "status": "inactive",
+              "reason": "Policy expired"
+            },
+            "delay": 50
+          }
+        }
+      ]
+    },
+    "fraud-detection-service": {
+      "enabled": true,
+      "scenarios": [
+        {
+          "name": "low-risk",
+          "condition": {
+            "field": "claimAmount",
+            "operator": "<=",
+            "value": 10000
+          },
+          "response": {
+            "status": "success",
+            "data": {
+              "riskScore": 0.2,
+              "flags": []
+            },
+            "delay": 200
+          }
+        },
+        {
+          "name": "high-risk",
+          "condition": {
+            "field": "claimAmount",
+            "operator": ">",
+            "value": 50000
+          },
+          "response": {
+            "status": "success",
+            "data": {
+              "riskScore": 0.8,
+              "flags": ["high-value", "multiple-recent-claims"]
+            },
+            "delay": 200
+          }
+        }
+      ]
+    },
+    "employee-directory": {
+      "enabled": true,
+      "scenarios": [
+        {
+          "name": "valid-manager",
+          "default": true,
+          "response": {
+            "status": "success",
+            "data": {
+              "exists": true,
+              "employeeId": "EMP123456",
+              "name": "Jane Manager",
+              "department": "engineering"
+            },
+            "delay": 30
+          }
+        }
+      ]
+    }
+  }
+}

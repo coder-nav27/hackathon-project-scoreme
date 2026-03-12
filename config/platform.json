@@ -1,0 +1,59 @@
+{
+  "platform": {
+    "name": "Workflow Decision Platform",
+    "version": "1.0.0",
+    "environment": "development"
+  },
+  "server": {
+    "port": 3000,
+    "host": "localhost",
+    "apiPrefix": "/api/v1"
+  },
+  "storage": {
+    "type": "in-memory",
+    "persistence": {
+      "enabled": true,
+      "path": "./data",
+      "autoSave": true,
+      "saveInterval": 60000
+    }
+  },
+  "idempotency": {
+    "enabled": true,
+    "keyHeader": "X-Idempotency-Key",
+    "ttl": 86400000
+  },
+  "audit": {
+    "enabled": true,
+    "logLevel": "info",
+    "retentionDays": 90,
+    "includeRequestData": true,
+    "includeResponseData": true
+  },
+  "retry": {
+    "defaultMaxAttempts": 3,
+    "defaultBackoffMultiplier": 2,
+    "defaultInitialDelay": 1000,
+    "maxDelay": 30000
+  },
+  "performance": {
+    "requestTimeout": 30000,
+    "maxConcurrentRequests": 1000,
+    "enableMetrics": true
+  },
+  "workflows": {
+    "configPath": "./config/workflows",
+    "autoReload": true,
+    "reloadInterval": 300000
+  },
+  "simulation": {
+    "configPath": "./config/simulation.json",
+    "enabled": true
+  },
+  "logging": {
+    "level": "debug",
+    "format": "json",
+    "outputs": ["console", "file"],
+    "filePath": "./logs/platform.log"
+  }
+}

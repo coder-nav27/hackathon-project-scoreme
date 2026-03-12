@@ -1,0 +1,120 @@
+{
+  "loan_approved": {
+    "requestId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "workflowName": "loan-application",
+    "status": "success",
+    "stage": "approved",
+    "decision": {
+      "outcome": "success",
+      "reason": "All rules passed",
+      "triggeredRules": [],
+      "nextStage": "success"
+    },
+    "timestamp": "2026-03-12T10:30:45.123Z",
+    "explanation": {
+      "rulesEvaluated": [
+        {
+          "ruleId": "credit-score-check",
+          "ruleName": "Minimum credit score requirement",
+          "passed": true,
+          "evaluatedAt": "2026-03-12T10:30:45.100Z",
+          "condition": {
+            "field": "creditScore",
+            "operator": ">=",
+            "value": 650
+          },
+          "actualValue": 750
+        },
+        {
+          "ruleId": "debt-to-income-ratio",
+          "ruleName": "Debt to income ratio check",
+          "passed": true,
+          "evaluatedAt": "2026-03-12T10:30:45.105Z",
+          "condition": {
+            "expression": "(amount * 0.05) / income",
+            "operator": "<=",
+            "value": 0.43
+          }
+        }
+      ],
+      "stageTransitions": ["validation", "evaluation", "approved"],
+      "externalCallsMade": ["credit-bureau"],
+      "finalDecision": "success",
+      "reasoning": "Decision: success. All mandatory rules passed."
+    }
+  },
+  "loan_rejected": {
+    "requestId": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "workflowName": "loan-application",
+    "status": "rejected",
+    "stage": "reject",
+    "decision": {
+      "outcome": "reject",
+      "reason": "Credit score below minimum threshold",
+      "triggeredRules": ["credit-score-check"],
+      "nextStage": "reject"
+    },
+    "timestamp": "2026-03-12T10:35:22.456Z",
+    "explanation": {
+      "rulesEvaluated": [
+        {
+          "ruleId": "credit-score-check",
+          "ruleName": "Minimum credit score requirement",
+          "passed": false,
+          "message": "Credit score below minimum threshold",
+          "evaluatedAt": "2026-03-12T10:35:22.440Z",
+          "condition": {
+            "field": "creditScore",
+            "operator": ">=",
+            "value": 650
+          },
+          "actualValue": 620
+        }
+      ],
+      "stageTransitions": ["validation", "evaluation", "reject"],
+      "externalCallsMade": ["credit-bureau"],
+      "finalDecision": "reject",
+      "reasoning": "Decision: reject. Failed rules: credit-score-check. Credit score below minimum threshold"
+    }
+  },
+  "loan_manual_review": {
+    "requestId": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+    "workflowName": "loan-application",
+    "status": "manual_review",
+    "stage": "manual-review",
+    "decision": {
+      "outcome": "manual-review",
+      "reason": "High-value loan requires manual approval",
+      "triggeredRules": ["high-risk-amount"],
+      "nextStage": "manual-review"
+    },
+    "timestamp": "2026-03-12T10:40:15.789Z",
+    "explanation": {
+      "rulesEvaluated": [
+        {
+          "ruleId": "credit-score-check",
+          "ruleName": "Minimum credit score requirement",
+          "passed": true,
+          "evaluatedAt": "2026-03-12T10:40:15.770Z"
+        },
+        {
+          "ruleId": "high-risk-amount",
+          "ruleName": "Large loan amounts require manual review",
+          "passed": true,
+          "message": "High-value loan requires manual approval",
+          "evaluatedAt": "2026-03-12T10:40:15.775Z",
+          "condition": {
+            "field": "amount",
+            "operator": ">",
+            "value": 500000
+          },
+          "actualValue": 600000
+        }
+      ],
+      "stageTransitions": ["validation", "evaluation", "manual-review"],
+      "externalCallsMade": ["credit-bureau"],
+      "finalDecision": "manual-review",
+      "reasoning": "Decision: manual-review. Matched conditional rules: high-risk-amount. High-value loan requires manual approval"
+    }
+  }
+}

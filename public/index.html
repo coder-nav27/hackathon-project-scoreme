@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workflow Decision Platform</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Workflow Decision Platform</h1>
+      <p>Configure and execute business workflow decisions</p>
+    </header>
+
+    <div class="main-content">
+      <div class="panel">
+        <h2>Submit Request</h2>
+        <form id="requestForm">
+          <div class="form-group">
+            <label for="workflow">Workflow</label>
+            <select id="workflow" required>
+              <option value="">Select workflow...</option>
+              <option value="loan-application">Loan Application</option>
+              <option value="claim-processing">Claim Processing</option>
+              <option value="employee-onboarding">Employee Onboarding</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="idempotencyKey">Idempotency Key (optional)</label>
+            <input type="text" id="idempotencyKey" placeholder="unique-key-123">
+          </div>
+
+          <div class="form-group">
+            <label for="requestData">Request Data (JSON)</label>
+            <textarea id="requestData" rows="12" required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">Submit Request</button>
+          <button type="button" id="loadExample" class="btn-secondary">Load Example</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Response</h2>
+        <div id="response" class="response-container">
+          <p class="placeholder">Submit a request to see the response</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="status">Status Lookup</button>
+      <button class="tab-btn" data-tab="audit">Audit Logs</button>
+      <button class="tab-btn" data-tab="manual">Manual Review</button>
+    </div>
+
+    <div class="tab-content">
+      <div id="status-tab" class="tab-panel active">
+        <h3>Check Request Status</h3>
+        <div class="form-inline">
+          <input type="text" id="statusRequestId" placeholder="Enter request ID">
+          <button id="checkStatus" class="btn-primary">Check Status</button>
+        </div>
+        <div id="statusResult" class="result-container"></div>
+      </div>
+
+      <div id="audit-tab" class="tab-panel">
+        <h3>View Audit Logs</h3>
+        <div class="form-inline">
+          <input type="text" id="auditRequestId" placeholder="Enter request ID">
+          <button id="getAudit" class="btn-primary">Get Audit Logs</button>
+        </div>
+        <div id="auditResult" class="result-container"></div>
+      </div>
+
+      <div id="manual-tab" class="tab-panel">
+        <h3>Manual Review Queue</h3>
+        <button id="loadManualReview" class="btn-primary">Load Queue</button>
+        <div id="manualReviewQueue" class="result-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

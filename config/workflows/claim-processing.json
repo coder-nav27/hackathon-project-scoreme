@@ -1,0 +1,166 @@
+{
+  "workflowName": "claim-processing",
+  "description": "Insurance claim processing workflow",
+  "version": "1.0.0",
+  "schema": {
+    "type": "object",
+    "required": ["claimId", "policyNumber", "claimAmount", "claimType", "incidentDate"],
+    "properties": {
+      "claimId": {
+        "type": "string",
+        "pattern": "^CLM-[0-9]{10}$"
+      },
+      "policyNumber": {
+        "type": "string",
+        "pattern": "^POL-[0-9]{8}$"
+      },
+      "claimAmount": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "claimType": {
+        "type": "string",
+        "enum": ["medical", "property", "auto", "liability"]
+      },
+      "incidentDate": {
+        "type": "string",
+        "format": "date"
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "rules": [
+    {
+      "ruleId": "policy-active-check",
+      "type": "mandatory",
+      "description": "Verify policy is active",
+      "condition": {
+        "externalCheck": "policy-verification",
+        "field": "status",
+        "operator": "==",
+        "value": "active"
+      },
+      "onFailure": "reject",
+      "failureMessage": "Policy is not active"
+    },
+    {
+      "ruleId": "claim-amount-threshold",
+      "type": "threshold",
+      "description": "Auto-approve small claims",
+      "condition": {
+        "field": "claimAmount",
+        "operator": "<=",
+        "value": 5000
+      },
+      "onPass": "success",
+      "message": "Auto-approved small claim"
+    },
+    {
+      "ruleId": "large-claim-review",
+      "type": "conditional",
+      "description": "Large claims require manual review",
+      "condition": {
+        "field": "claimAmount",
+        "operator": ">",
+        "value": 50000
+      },
+      "onMatch": "manual-review",
+      "message": "High-value claim requires adjuster review"
+    },
+    {
+      "ruleId": "fraud-detection",
+      "type": "conditional",
+      "description": "Flag potential fraud",
+      "condition": {
+        "externalCheck": "fraud-detection-service",
+        "field": "riskScore",
+        "operator": ">",
+        "value": 0.7
+      },
+      "onMatch": "manual-review",
+      "message": "Potential fraud detected"
+    }
+  ],
+  "stages": {
+    "initial": {
+      "name": "intake",
+      "actions": ["validate-schema", "check-idempotency"],
+      "nextStage": "verification"
+    },
+    "verification": {
+      "name": "policy-verification",
+      "actions": ["verify-policy", "check-coverage"],
+      "transitions": {
+        "verified": "evaluation",
+        "invalid": "reject"
+      }
+    },
+    "evaluation": {
+      "name": "claim-evaluation",
+      "actions": ["evaluate-rules", "fraud-check"],
+      "transitions": {
+        "auto-approve": "success",
+        "requires-review": "manual-review",
+        "fraud-detected": "manual-review",
+        "invalid": "reject"
+      }
+    },
+    "success": {
+      "name": "approved",
+      "terminal": true,
+      "actions": ["process-payment", "notify-claimant"]
+    },
+    "reject": {
+      "name": "denied",
+      "terminal": true,
+      "actions": ["notify-claimant", "log-denial"]
+    },
+    "manual-review": {
+      "name": "adjuster-review",
+      "terminal": false,
+      "actions": ["assign-adjuster", "request-documents"],
+      "allowedTransitions": ["success", "reject", "retry"]
+    },
+    "retry": {
+      "name": "retry",
+      "terminal": false,
+      "maxRetries": 2,
+      "retryDelay": 600,
+      "nextStage": "verification"
+    }
+  },
+  "externalDependencies": {
+    "policy-verification": {
+      "name": "Policy Management System",
+      "endpoint": "https://api.policy.example.com/verify",
+      "timeout": 3000,
+      "retryPolicy": {
+        "maxAttempts": 3,
+        "backoffMultiplier": 1.5,
+        "initialDelay": 500
+      },
+      "onFailure": "retry"
+    },
+    "fraud-detection-service": {
+      "name": "Fraud Detection API",
+      "endpoint": "https://api.fraud.example.com/analyze",
+      "timeout": 10000,
+      "retryPolicy": {
+        "maxAttempts": 2,
+        "backoffMultiplier": 2,
+        "initialDelay": 1000
+      },
+      "onFailure": "manual-review"
+    }
+  }
+}

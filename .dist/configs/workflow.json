@@ -1,0 +1,10 @@
+{
+  "loan_approval": {
+    "stages": [
+      "validate",
+      "rule_check",
+      "external_check",
+      "decision"
+    ]
+  }
+}
